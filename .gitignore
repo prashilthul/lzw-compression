@@ -1,0 +1,16 @@
+# Compiled Binaries
+test_bitio
+*.exe
+*.out
+
+# Object Files
+*.o
+*.obj
+
+# Temporary/Generated Files
+*.bin
+
+# OS/Editor-specific
+.DS_Store
+.vscode/
+.idea/
