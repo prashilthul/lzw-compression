@@ -1,5 +1,6 @@
 # Compiled Binaries
 test_bitio
+test_lzw
 *.exe
 *.out
 
@@ -9,7 +10,8 @@ test_bitio
 
 # Temporary/Generated Files
 *.bin
-
+input.txt
+*.lzw
 # OS/Editor-specific
 .DS_Store
 .vscode/
