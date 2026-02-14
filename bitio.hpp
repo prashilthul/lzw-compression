@@ -1,7 +1,7 @@
 #pragma once
 #include <cstdint>
 #include <cstdio>
-
+#include <stdexcept>
 class BitWriter
 {
     FILE *file;
@@ -9,17 +9,22 @@ class BitWriter
     int bits = 0;
 
 public:
-    // TODO[] Add a simple checks for the file pointer not being null have to add this in multiple places
-    BitWriter(const char *filename) : file(std::fopen(filename, "wb")) {}
+    BitWriter(const char *filename)
+    {
+        file = std::fopen(filename, "wb");
+        if (!file)
+            throw std::runtime_error("Failed to open file for writing");
+    }
     ~BitWriter()
     {
         flush();
-        fclose(file);
+        if (file)
+            fclose(file);
     }
 
     void write_bits(int nbits, uint64_t value)
     {
-        buffer = (buffer << nbits) | (value & ((1Ull << nbits) - 1));
+        buffer = (buffer << nbits) | (value & ((1ULL << nbits) - 1));
         bits += nbits;
         while (bits >= 8)
         {
@@ -33,7 +38,8 @@ public:
     {
         if (bits)
         {
-            std::fputc(buffer << (8 - bits) & 0xFF, file);
+            uint8_t byte = (buffer << (8 - bits)) & 0xFF;
+            std::fputc(byte, file);
             buffer = 0;
             bits = 0;
         }
@@ -47,8 +53,17 @@ class BitReader
     int bits = 0;
 
 public:
-    BitReader(const char *filename) : file(std::fopen(filename, "rb")) {}
-    ~BitReader() { fclose(file); }
+    BitReader(const char *filename)
+    {
+        file = std::fopen(filename, "rb");
+        if (!file)
+            throw std::runtime_error("Failed to open file for reading");
+    }
+    ~BitReader()
+    {
+        if (file)
+            fclose(file);
+    }
 
     uint64_t read_bits(int nbits)
     {
@@ -56,14 +71,17 @@ public:
         {
             int b = std::fgetc(file);
             if (b == EOF)
-                return 0;
+                return UINT64_MAX;
 
             buffer = (buffer << 8) | b;
             bits += 8;
         }
         uint64_t result = buffer >> (bits - nbits);
         bits -= nbits;
-        buffer &= (1ULL << bits) - 1;
+        if (bits < 64)
+            buffer &= (1ULL << bits) - 1;
+        else
+            buffer = 0;
         return result;
     }
 };

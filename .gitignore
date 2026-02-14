@@ -18,3 +18,5 @@ input.txt
 .idea/
 issues_analysis/
 *.txt
+*.zip
+fixed/
