@@ -16,3 +16,5 @@ input.txt
 .DS_Store
 .vscode/
 .idea/
+issues_analysis/
+*.txt
